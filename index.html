@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Игровой портал</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: #fff;
+      padding: 2rem 1rem;
+      min-height: 100vh;
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 3rem;
+      font-size: 2.5rem;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+    }
+
+    .section {
+      margin-bottom: 4rem;
+    }
+
+    .section-title {
+      font-size: 1.8rem;
+      margin-bottom: 1.5rem;
+      padding-left: 1rem;
+    }
+
+    .carousel-container {
+      position: relative;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .carousel-wrapper {
+      position: relative;
+      overflow: hidden;
+      padding: 0 3rem;
+    }
+
+    .carousel {
+      display: flex;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      gap: 1.5rem;
+      padding: 1rem 0;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255,255,255,0.3) transparent;
+    }
+
+    .carousel::-webkit-scrollbar {
+      height: 8px;
+    }
+
+    .carousel::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .carousel::-webkit-scrollbar-thumb {
+      background: rgba(255,255,255,0.3);
+      border-radius: 4px;
+    }
+
+    .card {
+      flex: 0 0 280px;
+      scroll-snap-align: start;
+      background: rgba(255,255,255,0.15);
+      backdrop-filter: blur(10px);
+      border-radius: 16px;
+      padding: 1rem;
+      cursor: pointer;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      border: 2px solid rgba(255,255,255,0.2);
+    }
+
+    .card:hover, .card:focus {
+      transform: translateY(-8px);
+      box-shadow: 0 12px 24px rgba(0,0,0,0.3);
+      outline: none;
+      border-color: rgba(255,255,255,0.5);
+    }
+
+    .card-preview {
+      width: 100%;
+      height: 160px;
+      background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3rem;
+      margin-bottom: 1rem;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .card-preview img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 12px;
+    }
+
+    .card-preview .emoji-fallback {
+      font-size: 3rem;
+    }
+
+    .card-title {
+      font-size: 1.2rem;
+      margin-bottom: 0.5rem;
+      font-weight: 600;
+    }
+
+    .card-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .tag {
+      background: rgba(255,255,255,0.25);
+      padding: 0.25rem 0.75rem;
+      border-radius: 12px;
+      font-size: 0.85rem;
+    }
+
+    .nav-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(255,255,255,0.9);
+      color: #667eea;
+      border: none;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      font-size: 1.5rem;
+      cursor: pointer;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+
+    .nav-btn:hover, .nav-btn:focus {
+      background: #fff;
+      transform: translateY(-50%) scale(1.1);
+      outline: 2px solid #fff;
+      outline-offset: 2px;
+    }
+
+    .nav-btn:active {
+      transform: translateY(-50%) scale(0.95);
+    }
+
+    .nav-btn.prev {
+      left: 0;
+    }
+
+    .nav-btn.next {
+      right: 0;
+    }
+
+    dialog {
+      border: none;
+      border-radius: 16px;
+      padding: 0;
+      max-width: 98vw;
+      max-height: 98vh;
+      width: 1600px;
+      height: 1100px;
+      background: rgba(0,0,0,0.95);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+    }
+
+    dialog::backdrop {
+      background: rgba(0,0,0,0.8);
+      backdrop-filter: blur(4px);
+    }
+
+    .modal-content {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.75rem 1.25rem;
+      background: rgba(255,255,255,0.1);
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .modal-title {
+      font-size: 1.5rem;
+      color: #fff;
+    }
+
+    .close-btn {
+      background: rgba(255,255,255,0.2);
+      border: none;
+      color: #fff;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      font-size: 1.5rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.3s ease;
+    }
+
+    .close-btn:hover, .close-btn:focus {
+      background: rgba(255,255,255,0.3);
+      outline: 2px solid #fff;
+      outline-offset: 2px;
+    }
+
+    .modal-body {
+      flex: 1;
+      padding: 0rem;
+      overflow: hidden;
+    }
+
+    .game-frame {
+      width: 100%;
+      height: 100%;
+      border: none;
+      border-radius: 8px;
+      background: #fff;
+      transform: scale(0.95);
+      transform-origin: center;
+    }
+
+    @media (max-width: 768px) {
+      h1 {
+        font-size: 2rem;
+      }
+
+      .section-title {
+        font-size: 1.4rem;
+      }
+
+      .carousel-wrapper {
+        padding: 0 2.5rem;
+      }
+
+      .card {
+        flex: 0 0 240px;
+      }
+
+      .nav-btn {
+        width: 40px;
+        height: 40px;
+        font-size: 1.2rem;
+      }
+
+      dialog {
+        width: 100%;
+        height: 100%;
+        max-width: 100vw;
+        max-height: 100vh;
+        border-radius: 0;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        transition: none !important;
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <h1>🎮 Игровой портал</h1>
+
+  <div id="sections-container"></div>
+
+  <dialog id="game-modal" aria-labelledby="modal-title">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="modal-title" class="modal-title"></h2>
+        <button class="close-btn" aria-label="Закрыть игру" onclick="closeModal()">×</button>
+      </div>
+      <div class="modal-body">
+        <iframe id="game-frame" class="game-frame" title="Игра"></iframe>
+      </div>
+    </div>
+  </dialog>
+
+  <script>
+    const gamesData = [
+      {
+        section: "Игры A0",
+        games: [
+          { title: "Memory", tags: ["I he she it you", "am is are"], url: "pronounsmemory.html", icon: "🧠", image: "images/1.png" },
+          { title: "Аркады", tags: ["Jump on colour", "Быстрая"], url: "jump.html", icon: "🕹️", image: "" },
+          { title: "Songs", tags: ["Музыка", "Обучение"], url: "https://example.com/songs", icon: "🎵", image: "" }
+        ]
+      },
+      {
+        section: "Present Simple",
+        games: [
+          { title: "Tic Tac Toe", tags: ["Present Simple", "Крестики-нолики"], url: "tictactoePrS.html", icon: "X", image: "images/tic.png" },
+          { title: "Animal Memory", tags: ["am is are", "Грамматика"], url: "animal_memory.html", icon: "🕹️", image: "images/animalmemory.png" },
+          { title: "Maze", tags: ["Лабиринт", "Логика"], url: "https://example.com/maze", icon: "🌀", image: "" }
+        ]
+      },
+      {
+        section: "Present Continuous",
+        games: [
+          { title: "Quest", tags: ["Приключения", "Квест"], url: "https://example.com/quest1", icon: "🗺️", image: "" },
+          { title: "Аркады", tags: ["Экшн", "Время"], url: "https://example.com/arcade3", icon: "🕹️", image: "" },
+          { title: "Animal Game", tags: ["Животные", "Обучение"], url: "https://example.com/animals", icon: "🦁", image: "" }
+        ]
+      },
+      {
+        section: "Present Simple vs Present Continuous",
+        games: [
+          { title: "Fruit Game", tags: ["Present Simple vs Present Continuous", "Сравнение"], url: "fruitPrSPrC.html", icon: "🍊", image: "" },
+          { title: "Quest", tags: ["Квест", "Грамматика"], url: "https://example.com/quest2", icon: "🗺️", image: "" },
+          { title: "Аркады", tags: ["Экшн", "Сравнение"], url: "https://example.com/arcade4", icon: "🕹️", image: "" }
+        ]
+      },
+      {
+        section: "Past Simple",
+        games: [
+          { title: "Memory", tags: ["Irregular Verbs", "Прошедшее"], url: "memory_irr.html", icon: "🍌", image: "images/memirr.png" },
+          { title: "Quest", tags: ["Квест", "История"], url: "https://example.com/quest3", icon: "🗺️", image: "" },
+          { title: "Аркады", tags: ["Экшн", "Прошедшее"], url: "https://example.com/arcade5", icon: "🕹️", image: "" }
+        ]
+      },
+      {
+        section: "Present Simple Present Continuous Past Simple",
+        games: [
+          { title: "Fruit Game", tags: ["Фрукты", "Все времена"], url: "https://example.com/fruit4", icon: "🍇", image: "" },
+          { title: "Quest", tags: ["Квест", "Комплекс"], url: "https://example.com/quest4", icon: "🗺️", image: "" },
+          { title: "Аркады", tags: ["Экшн", "Все времена"], url: "https://example.com/arcade6", icon: "🕹️", image: "" }
+        ]
+      },
+      {
+        section: "Future Simple",
+        games: [
+          { title: "Fruit Game", tags: ["Фрукты", "Будущее"], url: "https://example.com/fruit5", icon: "🍓", image: "" },
+          { title: "Quest", tags: ["Квест", "Будущее"], url: "https://example.com/quest5", icon: "🗺️", image: "" },
+          { title: "Аркады", tags: ["Экшн", "Будущее"], url: "https://example.com/arcade7", icon: "🕹️", image: "" }
+        ]
+      }
+    ];
+
+    const modal = document.getElementById('game-modal');
+    const modalTitle = document.getElementById('modal-title');
+    const gameFrame = document.getElementById('game-frame');
+    const container = document.getElementById('sections-container');
+
+    function renderSections() {
+      gamesData.forEach((section, sectionIndex) => {
+        const sectionEl = document.createElement('div');
+        sectionEl.className = 'section';
+        
+        const title = document.createElement('h2');
+        title.className = 'section-title';
+        title.textContent = section.section;
+        sectionEl.appendChild(title);
+
+        const carouselContainer = document.createElement('div');
+        carouselContainer.className = 'carousel-container';
+
+        const carouselWrapper = document.createElement('div');
+        carouselWrapper.className = 'carousel-wrapper';
+
+        const carousel = document.createElement('div');
+        carousel.className = 'carousel';
+        carousel.id = `carousel-${sectionIndex}`;
+        carousel.setAttribute('role', 'region');
+        carousel.setAttribute('aria-label', section.section);
+
+        section.games.forEach((game, gameIndex) => {
+          const card = document.createElement('div');
+          card.className = 'card';
+          card.setAttribute('tabindex', '0');
+          card.setAttribute('role', 'button');
+          card.setAttribute('aria-label', `Открыть игру ${game.title}`);
+          card.dataset.url = game.url;
+          card.dataset.title = game.title;
+          
+          // Определяем что показывать: картинку или эмодзи
+          const previewContent = game.image 
+            ? `<img src="${game.image}" alt="${game.title}" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+               <span class="emoji-fallback" style="display:none;">${game.icon}</span>`
+            : `<span class="emoji-fallback">${game.icon}</span>`;
+          
+          card.innerHTML = `
+            <div class="card-preview">${previewContent}</div>
+            <div class="card-title">${game.title}</div>
+            <div class="card-tags">
+              ${game.tags.map(tag => `<span class="tag">${tag}</span>`).join('')}
+            </div>
+          `;
+          
+          card.addEventListener('click', () => openModal(game.title, game.url));
+          card.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              openModal(game.title, game.url);
+            }
+          });
+          
+          carousel.appendChild(card);
+        });
+
+        const prevBtn = document.createElement('button');
+        prevBtn.className = 'nav-btn prev';
+        prevBtn.innerHTML = '‹';
+        prevBtn.setAttribute('aria-label', 'Предыдущий слайд');
+        prevBtn.onclick = () => scrollCarousel(sectionIndex, -1);
+
+        const nextBtn = document.createElement('button');
+        nextBtn.className = 'nav-btn next';
+        nextBtn.innerHTML = '›';
+        nextBtn.setAttribute('aria-label', 'Следующий слайд');
+        nextBtn.onclick = () => scrollCarousel(sectionIndex, 1);
+
+        carouselWrapper.appendChild(carousel);
+        carouselContainer.appendChild(prevBtn);
+        carouselContainer.appendChild(carouselWrapper);
+        carouselContainer.appendChild(nextBtn);
+        sectionEl.appendChild(carouselContainer);
+        container.appendChild(sectionEl);
+      });
+    }
+
+    function scrollCarousel(sectionIndex, direction) {
+      const carousel = document.getElementById(`carousel-${sectionIndex}`);
+      const scrollAmount = 300;
+      carousel.scrollBy({ left: direction * scrollAmount, behavior: 'smooth' });
+    }
+
+    function openModal(title, url) {
+      modalTitle.textContent = title;
+      gameFrame.src = url;
+      modal.showModal();
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal() {
+      modal.close();
+      gameFrame.src = '';
+      document.body.style.overflow = '';
+    }
+
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) {
+        closeModal();
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && modal.open) {
+        closeModal();
+      }
+    });
+
+    renderSections();
+  </script>
+</body>
+</html>
